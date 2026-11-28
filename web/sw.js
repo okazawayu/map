@@ -1,7 +1,7 @@
 // オフラインでも開けるよう、アプリ本体をキャッシュする。
 // 表示はキャッシュから即座に行い、裏で最新版を取得して次回起動時に反映する。
-const CACHE = 'itmap-v3';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'data/it.js', 'data/telecom.js', 'data/auto.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'itmap-v4';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'data/it.js', 'data/telecom.js', 'data/auto.js', 'data/finance.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
