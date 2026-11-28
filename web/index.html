@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IT業界マップ</title>
+<title>業界マップ</title>
 <meta name="theme-color" content="#1D4ED8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -100,313 +100,22 @@ textarea{font:inherit;font-size:16px;border:1px solid var(--line);background:var
 </head>
 <body>
 <div class="app" id="app"></div>
+<script src="data/it.js"></script>
+<script src="data/telecom.js"></script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LAYERS=[
- {id:'hw',name:'半導体・ハードウェア',others:['Samsung','Intel'],why:'先端プロセスや装置の巨額開発投資と特許が参入障壁。少数企業の寡占になり価格決定力が強い。'},
- {id:'cloud',name:'クラウド基盤',others:['Microsoft Azure'],why:'データセンター投資の規模の経済が効き、上位3社に集約。国産はガバメントクラウドを足場に追う構図。'},
- {id:'saas',name:'ソフトウェア・SaaS',others:['Sansan','サイボウズ'],why:'追加販売の限界費用がほぼゼロ。海外大手は高収益、国内SaaSは顧客獲得に投資中で赤字が多い。'},
- {id:'consul',name:'ITコンサル',others:['デロイト','PwC','KPMG','EY','アビーム'],why:'構想・要件定義の上流を担い単価は高いが、人件費比率が高く利益率は中位。'},
- {id:'sier',name:'SIer（元請け）',others:['BIPROGY','日鉄ソリューションズ'],why:'人月ベースの受託が中心。売上拡大＝人員拡大で、利益率は案件管理力と高付加価値化で決まる。'},
- {id:'ses',name:'受託開発・SES',others:['中小SIer','SES企業'],why:'単価決定権が上位にあり、多重下請けの中間マージンで利益が薄い。上場企業が少なく比較データは乏しい。'}
-];
-const CHAIN=[
- {name:'ユーザー企業（発注元）',ids:[],others:['金融','製造','官公庁'],why:'IT部門の内製力が弱いと、構想から外部に委ねる構造になる。'},
- {name:'コンサル',ids:['accenture','ibm'],others:['BIG4','アビーム'],why:'構想・PMOを担当。近年は実装まで取りにいきSIerと競合。'},
- {name:'元請けSIer',ids:['nttdata','fujitsu','nec','hitachi','nri','tis','scsk'],others:[],why:'契約責任を負い、設計以降を子会社・協力会社に再委託する。'},
- {name:'二次請け（SIer子会社等）',ids:[],others:['大手SIerのグループ会社'],why:'親会社の案件に依存し、詳細設計〜開発を担当。'},
- {name:'三次請け以下・SES',ids:[],others:['中小SIer','SES企業','フリーランス'],why:'階層ごとに中間マージンが抜かれ、末端ほど単価が下がる。'}
-];
-const POSN=['HW','クラウド','SaaS','コンサル','SIer','SES'];
+const D=window.IMAP||{ind:[],c:{}};const C=D.c;const IND=D.ind;
 const ERA=['#94A3B8','#2563EB','#EA580C'];
-const C={
-nvidia:{name:'NVIDIA',tick:'NASDAQ: NVDA',layer:'hw',fy:'2026年1月期（FY2026）',margin:60.4,mtype:'営業利益率',
- kpi:[['売上','2,159億ドル','+65%',1],['営業利益','1,304億ドル','+60%',1],['営業利益率','60.4%','GAAP',0]],
- sum:'GPUメーカーとして創業し、CUDAでGPUを汎用計算に開放。生成AIの学習・推論基盤をほぼ独占し、売上の大半がデータセンター向け。',
- prof:[['設立','1993年'],['本社','米カリフォルニア州サンタクララ'],['CEO','ジェンスン・フアン（共同創業者）'],['従業員','約42,000人（2026年1月）']],
- mix:[{t:'Q4（2025年11月〜2026年1月）売上の内訳',p:[['データセンター',91.5,'623億ドル'],['ゲーミング・その他',8.5,'58億ドル']]}],
- trend:{t:'売上高',u:'億ドル',p:[['FY23',270,null],['FY24',609,null],['FY25',1305,62.4],['FY26',2159,60.4]]},
- drv:[['Q4売上（四半期過去最高）','681億ドル','+73%'],['Q4データセンター売上','623億ドル','+75%']],drvN:'粗利益率は71%（GAAP）。AI向けの計算＋ネットワーク一体提供が強み。',
- segs:[['Compute & Networking',1,'データセンターGPU・NW'],['Graphics',0,'ゲーミング・プロ向け']],
- tags:{'事業領域':['データセンター','ゲーミング','プロビジュアライゼーション','自動車・ロボティクス'],'主な顧客':['クラウド事業者','AI企業','一般企業','ゲーマー']},
- pos:[2,1,1,0,0,0],
- hist:[['1993','3人の技術者が創業',0],['1999','GeForce 256を発売。同年上場',0],['2006','GPU汎用計算基盤CUDAを公開',1],['2020','Mellanoxを買収しネットワークを強化',1],['FY2026','売上2,159億ドルで過去最高',2]],
- rivals:['AMD','Intel','Broadcom','tsmc'],
- src:[['NVIDIA FY2026決算発表','https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Fourth-Quarter-and-Fiscal-2026/default.aspx']]},
-tel:{name:'東京エレクトロン',tick:'東証 8035',layer:'hw',fy:'2026年3月期',margin:25.6,mtype:'営業利益率',
- kpi:[['売上高','2兆4,435億円','+0.5%',1],['営業利益','6,249億円','−10.4%',-1],['営業利益率','25.6%','',0]],
- sum:'国内最大の半導体製造装置メーカー。TBS出資の技術商社として出発し、装置メーカーへ転換。海外売上が大半を占める。',
- prof:[['設立','1963年11月11日'],['本社','東京都港区赤坂'],['社長','河合利樹'],['従業員','連結20,273人（2025年4月）']],
- trend:{t:'売上高',u:'億円',p:[['23/3',22090,28.0],['24/3',18305,24.9],['25/3',24316,28.7],['26/3',24435,25.6]]},
- drv:[['27年3月期 上期売上予想','1兆6,200億円','+37.3%'],['同 上期営業利益予想','4,580億円','+51.1%']],drvN:'顧客の投資変動が大きいため、27年3月期から業績予想は半期開示。',
- segs:[['半導体製造装置',1,'前工程中心']],
- tags:{'主な製品':['コータ／デベロッパ','エッチング','成膜','洗浄','ウェーハプローバ'],'主な顧客':['ファウンドリ','メモリメーカー','ロジックメーカー']},
- pos:[2,0,0,0,0,0],
- hist:[['1963','TBSの出資で東京エレクトロン研究所として設立',0],['1968','日本初の半導体製造装置専業メーカーを設立',1],['1980','東証2部に上場（1984年に1部）',1],['26/3','売上2兆4,435億円。営業利益は減益',2]],
- rivals:['Applied Materials','Lam Research','ASML','advantest'],
- src:[['東京エレクトロン 2026年3月期決算短信','https://www2.jpx.co.jp/disc/80350/081220260413502285_tse-acedjpsm-80350-20260413502285-ixbrl.htm'],['過去業績（みんかぶ）','https://minkabu.jp/stock/8035/settlement']]},
-aws:{name:'AWS（Amazon Web Services）',tick:'NASDAQ: AMZN（セグメント）',layer:'cloud',fy:'2025年12月期',margin:35.4,mtype:'セグメント営業利益率',
- kpi:[['売上','1,287億ドル','+20%',1],['営業利益','456億ドル','+15%',1],['利益率','35.4%','計算値',0]],
- sum:'Amazonのクラウド部門。IaaSの先駆者で世界首位。Amazon全体の売上の2割弱で、営業利益の過半を稼ぐ。',
- prof:[['開始','2006年（Amazonの一部門）'],['本社','米ワシントン州シアトル'],['CEO','マット・ガーマン'],['親会社','Amazon.com（CEO アンディ・ジャシー）']],
- mix:[{t:'Amazon全体の売上に占める比率',p:[['AWS',18.0,'1,287億ドル'],['小売・広告など',82.0,'5,882億ドル']]},{t:'Amazon全体の営業利益に占める比率',p:[['AWS',57.0,'456億ドル'],['その他',43.0,'344億ドル']]}],
- trend:{t:'売上高',u:'億ドル',p:[['2022',801,null],['2023',908,null],['2024',1076,37.0],['2025',1287,35.4]]},
- drv:[['Q4売上（13四半期で最速の伸び）','356億ドル','+24%'],['Q4営業利益','125億ドル','']],drvN:'Amazonは2026年に約2,000億ドルの設備投資を計画。自社チップTrainium・Gravitonも拡大。',
- segs:[['AWSセグメント',1,'クラウドサービス']],
- tags:{'主なサービス':['コンピュート','ストレージ','データベース','生成AI（Bedrock）','自社チップ'],'主な顧客':['スタートアップ','大企業','政府・公共']},
- pos:[1,2,1,0,0,0],
- hist:[['1994','Amazon創業',0],['2006','S3・EC2を提供しクラウド事業開始',1],['2011','東京リージョン開設',1],['2025','売上1,287億ドル。Q4は24%成長',2]],
- rivals:['microsoft','googlecloud','oracle'],
- src:[['Amazon 2025年Q4決算発表','https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx']]},
-sakura:{name:'さくらインターネット',tick:'東証 3778',layer:'cloud',fy:'2026年3月期',margin:-1.1,mtype:'営業利益率',
- kpi:[['売上高','353億円','+12.4%',1],['営業損益','−4億円','前期41億円',-1],['営業利益率','−1.1%','',0]],
- sum:'学生起業のレンタルサーバから出発した国産クラウド。2026年3月に国内事業者で初めてガバメントクラウドに正式採択。GPU基盤に先行投資中。',
- prof:[['創業','1996年12月（法人設立は1999年）'],['本社','大阪府大阪市'],['社長','田中邦裕（創業者）']],
- trend:{t:'売上高',u:'億円',p:[['23/3',206,5.3],['24/3',218,4.1],['25/3',314,13.2],['26/3',353,-1.1]]},
- drv:[['ガバメントクラウド','正式採択','26年3月']],drvN:'GPU大口契約の切れ目と人件費・減価償却費の増加で通期は営業赤字。',
- segs:[['クラウド・インフラ',1,'単一セグメント']],
- tags:{'主なサービス':['さくらのクラウド','レンタルサーバ','GPUインフラ','データセンター'],'主な顧客':['開発者・中小企業','生成AI企業','官公庁・自治体']},
- pos:[0,2,0,0,0,0],
- hist:[['1996','舞鶴高専在学中の田中邦裕氏が創業',0],['1999','さくらインターネット株式会社を設立',0],['2005','東証マザーズに上場',1],['2011','石狩データセンター開設',1],['2023','ガバメントクラウドに条件付き選定',2],['2026','全305要件を満たし正式採択',2]],
- rivals:['aws','microsoft','googlecloud'],
- src:[['さくらインターネット 2026年3月期決算短信','https://www2.jpx.co.jp/disc/37780/081220260427511113_tse-acedjpsm-37780-20260427337780-ixbrl.htm'],['デジタル庁による正式採択（IT Leaders）','https://it.impress.co.jp/articles/-/29161']]},
-microsoft:{name:'Microsoft',tick:'NASDAQ: MSFT',layer:'saas',fy:'2026年6月期（FY2026）',margin:46.8,mtype:'営業利益率',
- kpi:[['売上','3,318億ドル','+18%',1],['営業利益','1,552億ドル','+21%',1],['営業利益率','46.8%','',0]],
- sum:'OS・Officeのソフト企業から、Azure中心のクラウド企業へ転換。SaaS（Microsoft 365）とクラウド基盤（Azure）の両方で上位にいる。',
- prof:[['設立','1975年'],['本社','米ワシントン州レドモンド'],['CEO','サティア・ナデラ'],['従業員','約223,000人（2026年6月）']],
- mix:[{t:'セグメント別売上',p:[['Intelligent Cloud',41.5,'1,378億ドル'],['生産性・PC等',58.5,'1,940億ドル']]}],
- trend:{t:'売上高',u:'億ドル',p:[['FY23',2119,null],['FY24',2451,null],['FY25',2817,45.6],['FY26',3318,46.8]]},
- drv:[['Azureほかクラウド','1,065億ドル','+41%'],['Microsoft Cloud','2,144億ドル','+27%']],drvN:'Azureが初めて1,000億ドルを超えた。従業員は10年ぶりに減少。',
- segs:[['Productivity and Business Processes',0,'Microsoft 365・LinkedIn'],['Intelligent Cloud',1,'Azure・サーバー製品'],['More Personal Computing',0,'Windows・Xbox']],
- tags:{'主な製品':['Microsoft 365','Azure','Dynamics 365','GitHub','Copilot','Windows'],'主な顧客':['大企業','中小企業','個人','開発者']},
- pos:[0,2,2,0,0,0],
- hist:[['1975','ビル・ゲイツとポール・アレンが創業',0],['1985','Windows 1.0を発売',0],['2010','クラウド基盤Azureを提供開始',1],['2014','サティア・ナデラがCEOに就任',1],['FY2026','売上3,318億ドル。Azureが1,000億ドル超',2]],
- rivals:['aws','googlecloud','salesforce','sap'],
- src:[['Microsoft 2026 Annual Report','https://www.microsoft.com/investor/reports/ar26/'],['FY2026 Intelligent Cloud（S&P Global）','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/08/microsoft-postq-azure-usd100b-milestone-as-ai-demand-lifts-earnings-and-outlook']]},
-moneyforward:{name:'マネーフォワード',tick:'東証 3994',layer:'saas',fy:'2025年11月期',margin:-5.3,mtype:'営業利益率',
- kpi:[['売上高','503億円','+24.7%',1],['営業損益','−27億円','前期−47億円',1],['営業利益率','−5.3%','',0]],
- sum:'家計簿アプリから出発し、会計・人事などバックオフィスSaaSへ拡大。高成長を続けながら赤字幅を縮小中で、当期純利益は黒字化。',
- prof:[['設立','2012年'],['本社','東京都港区'],['社長','辻庸介（創業者）']],
- trend:{t:'売上高',u:'億円',p:[['23/11',304,-20.8],['24/11',404,-11.7],['25/11',503,-5.3]]},
- drv:[['SaaS ARR','393億円','+31%']],drvN:'2028年11月期に売上900億円・EBITDA270億円を目標に掲げる。',
- segs:[['Business',1,'法人向けSaaS'],['Home',0,'家計簿アプリ'],['X',0,'金融機関DX'],['SaaSマーケ',0,'集客支援']],
- tags:{'主なサービス':['クラウド会計','請求書','給与・勤怠','家計簿アプリ'],'主な顧客':['中小企業','中堅企業','個人','金融機関']},
- pos:[0,0,2,0,0,0],
- hist:[['2012','辻庸介氏が創業',0],['2017','東証マザーズに上場',1],['25/11','売上503億円。純利益が黒字に',2]],
- rivals:['freee','OBC','Sansan'],
- src:[['マネーフォワード 業績（みんかぶ）','https://s.minkabu.jp/stock/3994/settlement_summary'],['2025年11月期 決算説明（マイナビ）','https://news.mynavi.jp/techplus/article/20260114-3973953/']]},
-accenture:{name:'アクセンチュア',tick:'NYSE: ACN',layer:'consul',fy:'2026年8月期（FY2026）',margin:15.4,mtype:'営業利益率（GAAP）',
- kpi:[['売上','742億ドル','+6%',1],['営業利益','約114億ドル','計算値',0],['営業利益率','15.4%','調整後15.8%',0]],
- sum:'会計事務所のコンサル部門から独立した世界最大級のITコンサル。戦略から実装・運用（マネージドサービス）までを一貫で受ける。',
- prof:[['設立','1989年（アンダーセン・コンサルティング）'],['本社','アイルランド・ダブリン'],['CEO','ジュリー・スウィート'],['従業員','約814,000人（2026年8月）']],
- mix:[{t:'Q4売上の内訳（種類別）',p:[['コンサルティング',49.7,'93億ドル'],['マネージドサービス',50.3,'94億ドル']]}],
- trend:{t:'売上高',u:'億ドル',p:[['FY23',641,null],['FY24',649,null],['FY25',697,14.7],['FY26',742,15.4]]},
- drv:[['年間受注','845億ドル',''],['1億ドル超の大型受注（年間）','141件','過去最高']],drvN:'稼働率93%。業種別ではCMT（通信・メディア・テクノロジー）の伸びが最大。',
- segs:[['コンサルティング',1,'戦略・テクノロジー'],['マネージドサービス',1,'運用・BPO']],
- tags:{'業種':['通信・メディア・テクノロジー','金融','ヘルス・公共','製品','資源'],'地域':['北米','EMEA','アジア太平洋']},
- pos:[0,0,0,2,1,0],
- hist:[['1989','アーサー・アンダーセンからコンサル部門が独立',0],['2001','アクセンチュアに改称しNYSE上場',1],['2019','ジュリー・スウィートがCEOに就任',1],['FY2026','売上742億ドル。従業員81万人超',2]],
- rivals:['Deloitte','ibm','nttdata','fujitsu'],
- src:[['Accenture FY2026決算（Pulse 2.0）','https://pulse2.com/accenture-reports-q4-revenue-of-18-7-billion-and-fy2026-revenue-of-74-2-billion/'],['Accenture Fact Sheet','https://newsroom.accenture.com/fact-sheet']]},
-nttdata:{name:'NTTデータグループ',tick:'非上場（NTT完全子会社）',layer:'sier',fy:'2026年3月期',margin:9.8,mtype:'営業利益率',
- kpi:[['売上高','5兆46億円','+7.9%',1],['営業利益','4,882億円','+50.7%',1],['営業利益率','9.8%','DC譲渡益含む',0]],
- sum:'国内最大のSIer。NTTのデータ通信部門が分社して誕生し、買収で海外比率を高めた。2025年にNTTの完全子会社となり上場廃止。データセンター事業も世界有数。',
- prof:[['設立','1988年（NTTから分社）'],['本社','東京都江東区豊洲'],['社長','中山和彦（2026年6月就任）'],['親会社','NTT（2025年9月に上場廃止）']],
- mix:[{t:'地域別売上（2025年3月期）',p:[['海外',57,'約2兆7,500億円'],['日本',43,'約1兆9,300億円']]}],
- trend:{t:'売上高',u:'億円',p:[['23/3',34902,7.4],['24/3',43674,7.1],['25/3',46387,7.0],['26/3',50046,9.8]]},
- drv:[['受注高','6兆105億円','+21.1%'],['データセンター提供容量','約1,630MW','26年3月']],drvN:'26年3月期の営業利益にはデータセンター譲渡益を含む。27年3月期は営業減益を予想。',
- segs:[['日本',1,'公共・社会基盤／金融／法人'],['海外',1,'北米・EMEAL・APAC・GTSS']],
- tags:{'国内の顧客':['中央府省・自治体','金融機関','製造・流通'],'主な事業':['SI','データセンター','マネージドサービス','コンサル']},
- pos:[0,1,0,1,2,0],
- hist:[['1988','NTTのデータ通信事業本部が分社して発足',0],['1995','株式を上場',1],['2022','NTTの海外法人事業を集約',1],['2025','NTTのTOBで完全子会社化し上場廃止',2],['26/3','売上5兆円・受注6兆円を突破',2]],
- rivals:['fujitsu','nec','hitachi','accenture'],
- src:[['2025年度決算（クラウド Watch）','https://cloud.watch.impress.co.jp/docs/news/2107333.html'],['過去5期の業績（有価証券報告書）','https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100VWR9.pdf'],['上場廃止の決定（JPX）','https://www.jpx.co.jp/news/1023/20250829-12.html']]},
-fujitsu:{name:'富士通',tick:'東証 6702',layer:'sier',fy:'2026年3月期',margin:11.2,mtype:'調整後営業利益率',
- kpi:[['売上収益','3兆5,030億円','−1.3%',-1],['調整後営業利益','3,906億円','+27.1%',1],['利益率','11.2%','調整後',0]],
- sum:'電話交換機メーカーとして創業し、汎用機・スパコンを経て、現在は売上の約3分の2をITサービスが占めるDXパートナーへ転換中。',
- prof:[['設立','1935年6月20日'],['本店','神奈川県川崎市中原区'],['社長','時田隆仁'],['従業員','連結 約99,000人（2026年3月）']],
- mix:[{t:'売上の内訳',p:[['サービスソリューション',67,'2兆3,469億円'],['ハードウェア・その他',33,'']]}],
- trend:{t:'サービスの調整後営業利益',u:'億円',p:[['22年度',1629,8.2],['23年度',2372,11.1],['24年度',2899,12.9],['25年度',3614,15.4]]},
- drv:[['Fujitsu Uvance','7,093億円','+47%'],['モダナイゼーション','2,497億円','+24%']],drvN:'人月型SIから、業種別ソリューション（Uvance）とレガシー刷新へ収益源を移している。デバイス事業は非継続事業に分類。',
- segs:[['サービス',1,'SI・クラウド・運用'],['ハードウェア',0,'サーバ・NW機器'],['ユビキタス',0,'PC・端末']],
- tags:{'顧客業種':['金融','製造','政府・自治体・公共・教育','ヘルスケア','通信・メディア','モビリティ','小売','資源・エネルギー'],'提供サービス':['コンサル','モダナイゼーション','クラウド','エンタープライズAI','セキュリティ','ネットワーク']},
- pos:[1,0,0,1,2,0],
- hist:[['1935','富士電機製造の電話部門を分離し富士通信機製造を設立',0],['1954','日本初の実用リレー式自動計算機FACOM100',1],['1967','富士通株式会社に社名変更',1],['2011','理研と共同開発の「京」が2期連続世界1位',1],['2020','「富岳」が4部門で世界1位',2],['25年度','サービス利益率15.4%で過去最高益',2]],
- rivals:['nttdata','nec','hitachi','accenture'],
- src:[['富士通 2025年度 決算説明資料','https://www2.jpx.co.jp/disc/67020/140120260428512997.pdf'],['富士通の歩み（沿革）','https://global.fujitsu/ja-jp/about/corporate/history']]},
-nec:{name:'NEC（日本電気）',tick:'東証 6701',layer:'sier',fy:'2026年3月期',margin:10.0,mtype:'営業利益率',
- kpi:[['売上収益','3兆5,827億円','+4.7%',1],['営業利益','3,599億円','+40.3%',1],['営業利益率','10.0%','',0]],
- sum:'日本初の外資合弁企業として創業した通信機メーカー。PC・携帯などハードを縮小し、ITサービスと社会インフラ（防衛・宇宙・通信）に集中。',
- prof:[['設立','1899年'],['本社','東京都港区芝'],['社長','森田隆之']],
- trend:{t:'売上収益',u:'億円',p:[['25/3',34234,7.5],['26/3',35827,10.0]]},
- drv:[['Non-GAAP営業利益','3,972億円','+27.6%'],['調整後営業利益','3,868億円','+34.7%']],drvN:'低収益ハード撤退などを除いた実質売上成長は9%。27年3月期から米CSG Systemsを新規連結。',
- segs:[['ITサービス',1,'国内SI・BluStellar'],['社会インフラ',0,'航空宇宙・防衛・通信']],
- tags:{'主な領域':['ITサービス','航空宇宙・防衛','テレコム','生体認証'],'主な顧客':['官公庁','金融','通信事業者','製造']},
- pos:[1,0,1,1,2,0],
- hist:[['1899','米ウェスタン・エレクトリックとの合弁で設立',0],['1977','C&C（コンピュータと通信の融合）を提唱',1],['2026','米CSG Systemsを連結',2]],
- rivals:['fujitsu','nttdata','hitachi'],
- src:[['NEC 2026年3月期決算短信','https://jpn.nec.com/ir/pdf/library/202604/images/2804-01-01.pdf'],['2025年度通期決算（マイナビ）','https://news.mynavi.jp/techplus/article/20260428-4397458/']]},
-hitachi:{name:'日立製作所',tick:'東証 6501',layer:'sier',fy:'2026年3月期',margin:12.4,mtype:'Adjusted EBITA率',
- kpi:[['売上収益','10兆5,867億円','+7%',1],['Adj. EBITA','1兆3,114億円','+21%',1],['EBITA率','12.4%','',0]],
- sum:'重電から出発した総合電機。2009年の巨額赤字後に事業を絞り込み、デジタル（Lumada）・エナジー・モビリティの3本柱へ。IT部門（DSS）は高収益。',
- prof:[['創業','1910年'],['本社','東京都千代田区丸の内'],['社長','德永俊昭']],
- mix:[{t:'DSS（デジタルシステム&サービス）の比重',p:[['DSS',29,'3兆円超'],['エナジー・モビリティ等',71,'']]}],
- trend:{t:'売上収益',u:'億円',p:[['25/3',97834,11.7],['26/3',105867,12.4]]},
- drv:[['Lumada事業 売上','4兆1,000億円','+46%'],['DSSのAdj. EBITA率','15.5%','過去最高']],drvN:'Lumadaの売上比率は40%。27年度に50%・EBITA率18%を目標とする。25/3のEBITA率は算出式見直し前の数値。',
- segs:[['DSS',1,'IT・デジタル'],['エナジー',0,'送配電・原子力'],['モビリティ',0,'鉄道'],['コネクティブインダストリーズ',0,'産業機器']],
- tags:{'IT部門の領域':['ミッションクリティカルSI','モダナイゼーション','ITサービス&運用','ATM'],'主な顧客':['金融','公共','電力・鉄道','製造']},
- pos:[1,0,1,1,2,0],
- hist:[['1910','小平浪平が創業',0],['2009','製造業で当時過去最大の赤字を計上し構造改革へ',1],['2016','デジタル事業Lumadaを開始',1],['2021','米GlobalLogicを買収',2],['26/3','DSSのEBITA率15.5%で過去最高',2]],
- rivals:['fujitsu','nec','nttdata','Siemens'],
- src:[['日立 2025年度決算（MONOist）','https://monoist.itmedia.co.jp/mn/articles/2604/28/news046.html'],['日立DSS事業情報','https://www.hitachi.com/ja-jp/products/digital/about/']]},
-nri:{name:'野村総合研究所（NRI）',tick:'東証 4307',layer:'sier',fy:'2026年3月期',margin:7.2,mtype:'営業利益率',
- kpi:[['売上収益','8,147億円','+6.5%',1],['営業利益','583億円','−56.8%',-1],['営業利益率','7.2%','減損の影響',0]],
- sum:'日本初の本格的な民間シンクタンクと野村證券系の計算センターが合併して誕生。証券向け共同利用型システムに強く、国内事業は高収益。',
- prof:[['設立','1965年（旧野村総合研究所）'],['本社','東京都千代田区'],['社長','柳澤花芽']],
- trend:{t:'売上収益',u:'億円',p:[['25/3',7648,17.6],['26/3',8147,7.2]]},
- drv:[['27年3月期 税引前利益予想','1,770億円','']],drvN:'26年3月期の大幅減益は豪州・北米事業ののれん等減損による。国内のシステム開発・運用は好調。',
- segs:[['コンサルティング',0,''],['金融ITソリューション',1,'証券・保険・銀行'],['産業ITソリューション',0,'流通・製造'],['IT基盤サービス',0,'運用・セキュリティ']],
- tags:{'主な顧客':['証券','保険','銀行','流通','製造','官公庁'],'強み':['共同利用型システム','シンクタンク機能']},
- pos:[0,0,1,2,2,0],
- hist:[['1965','野村證券の調査部門から旧野村総合研究所を設立',0],['1966','野村電子計算センター（後の野村コンピュータシステム）設立',0],['1988','両社が合併し現在のNRIに',1],['2001','東証に上場',1],['26/3','海外事業の減損で営業利益56.8%減',2]],
- rivals:['nttdata','accenture','tis','scsk'],
- src:[['NRI 2026年3月期決算短信','https://www2.jpx.co.jp/disc/43070/081220260423509100_tse-acedifsm-43070-20260424343070-ixbrl.htm'],['NRI 沿革（有価証券報告書）','https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100G6WX.pdf']]},
-tsmc:{name:'TSMC（台湾積体電路製造）',tick:'TWSE: 2330 / NYSE: TSM',layer:'hw',fy:'2025年12月期',margin:50.8,mtype:'営業利益率',
- kpi:[['売上','1,224億ドル','+35.9%',1],['営業利益','約622億ドル','計算値',0],['営業利益率','50.8%','前年45.7%',0]],
- sum:'世界最大の半導体受託製造（ファウンドリ）。設計をせず製造に特化するモデルを確立し、NVIDIAやAppleの先端チップを一手に製造する。',
- prof:[['設立','1987年'],['本社','台湾・新竹'],['会長兼CEO','魏哲家（C.C. Wei）'],['顧客数','534社（2025年）']],
- mix:[{t:'ウェーハ売上に占める先端品（7nm以下）',p:[['7nm以下',74,''],['それ以外',26,'']]}],
- trend:{t:'売上高',u:'億ドル',p:[['2023',693,null],['2024',901,45.7],['2025',1224,50.8]]},
- drv:[['3nmの売上比率','24%','2025年'],['HPC向け売上','','+48%']],drvN:'台湾ドル建て売上は3兆8,091億NT$（+31.6%）。粗利益率は59.9%。2026年の設備投資は520〜560億ドルを計画。',
- segs:[['ファウンドリ',1,'受託製造・先端パッケージ']],
- tags:{'用途別':['HPC（AI・データセンター）','スマートフォン','IoT','自動車'],'主な顧客':['NVIDIA','Apple','AMD','Qualcomm']},
- pos:[2,0,0,0,0,0],
- hist:[['1987','張忠謀（モリス・チャン）が創業',0],['1994','台湾証券取引所に上場',1],['2024','熊本工場（JASM）が稼働',1],['2025','売上1,224億ドル。営業利益率50.8%',2]],
- rivals:['Samsung','Intel','nvidia'],
- src:[['TSMC 2025年通期業績（Telecom Lead）','https://telecomlead.com/semiconductor/tsmc-delivers-record-2025-revenue-and-profit-as-ai-chip-demand-fuels-growth-us-expansion-accelerates-124150'],['TSMC 2026年株主総会議事録','https://investor.tsmc.com/sites/ir/shareholders-meeting/2026-06-04/2026AGM_Minutes_wmn_0.pdf']]},
-advantest:{name:'アドバンテスト',tick:'東証 6857',layer:'hw',fy:'2026年3月期',margin:44.2,mtype:'営業利益率',
- kpi:[['売上高','1兆1,286億円','+44.7%',1],['営業利益','4,991億円','+118.8%',1],['営業利益率','44.2%','前期29.3%',0]],
- sum:'半導体テスタ（検査装置）の世界最大手。AI向けGPU・HBMの検査需要を取り込み、売上・利益とも過去最高を大幅更新。',
- prof:[['設立','1954年'],['本社','東京都千代田区'],['社長','津久井幸一（Group COO）']],
- mix:[{t:'セグメント別売上',p:[['テストシステム',90,'1兆194億円'],['その他',10,'']]}],
- trend:{t:'売上高',u:'億円',p:[['25/3',7797,29.3],['26/3',11286,44.2]]},
- drv:[['テストシステムのセグメント利益率','約50.9%',''],['27年3月期 税引前利益予想','8,910億円','上方修正']],drvN:'利益の大半は中核のテストシステム事業。SoCテスタはGPUに加えASIC需要も取り込む。',
- segs:[['テストシステム',1,'SoC・メモリテスタ'],['サービス等',0,'保守・周辺機器']],
- tags:{'主な製品':['SoCテスタ','メモリテスタ','テストハンドラ'],'主な顧客':['ファウンドリ','GPU・ASICメーカー','メモリメーカー']},
- pos:[2,0,0,0,0,0],
- hist:[['1954','タケダ理研工業として創業',0],['26/3','売上1兆円を初めて突破し過去最高',2]],
- rivals:['Teradyne','tel'],
- src:[['アドバンテスト 2026年3月期決算短信','https://www2.jpx.co.jp/disc/68570/081220260427511547_tse-acedifsm-68570-20260427368570-ixbrl.htm'],['2026年3月期の分析（マネーポスト）','https://www.moneypost.jp/1418239']]},
-googlecloud:{name:'Google Cloud',tick:'NASDAQ: GOOGL（セグメント）',layer:'cloud',fy:'2025年Q4（10〜12月）',margin:30.1,mtype:'セグメント営業利益率（Q4）',
- kpi:[['Q4売上','177億ドル','+48%',1],['Q4営業利益','53億ドル','+154%',1],['利益率','30.1%','前年17.5%',0]],
- sum:'Alphabetのクラウド部門。クラウド3位だが、自社AI（Gemini）と自社チップTPUを武器にAI需要で急成長し、利益率が急改善している。',
- prof:[['開始','2008年（App Engine）'],['親会社','Alphabet（CEO スンダー・ピチャイ）'],['部門CEO','トーマス・クリアン'],['本社','米カリフォルニア州マウンテンビュー']],
- mix:[{t:'Alphabet全体のQ4売上に占める比率',p:[['Google Cloud',15.6,'177億ドル'],['検索・YouTubeなど',84.4,'961億ドル']]}],
- trend:{t:'四半期売上（Q4）',u:'億ドル',p:[['Q4 2024',120,17.5],['Q4 2025',177,30.1]]},
- drv:[['受注残（バックログ）','2,400億ドル','前四半期比+55%'],['年換算売上','700億ドル超','']],drvN:'2025年Q4にAnthropicやMetaが新規の大口顧客に加わった。通期の部門業績は四半期の合算で確認が必要。',
- segs:[['Google Cloud',1,'GCP・Workspace']],
- tags:{'主なサービス':['Google Cloud Platform','Google Workspace','Vertex AI・Gemini','TPU'],'主な顧客':['AI企業','大企業','スタートアップ']},
- pos:[1,2,1,0,0,0],
- hist:[['1998','Google創業',0],['2008','App Engineでクラウド提供開始',1],['2019','トーマス・クリアンが部門CEOに就任',1],['2025','Q4売上48%増。利益率30%台に',2]],
- rivals:['aws','microsoft','oracle'],
- src:[['Alphabet 2025年Q4決算（AlphaSense）','https://www.alpha-sense.com/earnings/goog/'],['Google Cloud 48%成長（Nasdaq）','https://www.nasdaq.com/articles/alphabet-crushes-earnings-again-reports-48-cloud-revenue-growth']]},
-oracle:{name:'Oracle',tick:'NYSE: ORCL',layer:'saas',fy:'2026年5月期（FY2026）',margin:30.6,mtype:'営業利益率（GAAP）',
- kpi:[['売上','674億ドル','+17%',1],['営業利益','206億ドル','+17%',1],['営業利益率','30.6%','計算値',0]],
- sum:'データベースの最大手。ライセンス販売からクラウドへ移行中で、AI向けクラウド基盤（OCI）の巨額受注で急拡大。積極投資でフリーキャッシュフローは赤字。',
- prof:[['設立','1977年'],['本社','米テキサス州オースティン'],['創業者','ラリー・エリソン（会長兼CTO）']],
- mix:[{t:'種類別売上',p:[['クラウド',50.4,'340億ドル'],['ソフトウェア',36.4,'245億ドル'],['サービス・HW',13.2,'88億ドル']]}],
- trend:{t:'売上高',u:'億ドル',p:[['FY24',530,null],['FY25',574,null],['FY26',674,30.6]]},
- drv:[['クラウド基盤（OCI）','181億ドル','+77%'],['残存履行義務（RPO）','6,380億ドル','+363%']],drvN:'FY2026のフリーキャッシュフローはマイナス237億ドル。大型AI契約ではGPU代金を顧客が前払いする形も多い。',
- segs:[['クラウド',1,'OCI・SaaS'],['ライセンス',0,'DB・保守'],['サービス・HW',0,'']],
- tags:{'主な製品':['Oracle Database','OCI','Fusion Cloud ERP','NetSuite','Oracle Health'],'主な顧客':['大企業','AI企業','金融','医療機関']},
- pos:[1,2,2,0,0,0],
- hist:[['1977','ラリー・エリソンらが創業',0],['1979','初の商用リレーショナルDBを発売',0],['2016','クラウドERPのNetSuiteを買収',1],['FY2026','OCI売上77%増。RPO 6,380億ドル',2]],
- rivals:['aws','microsoft','sap','salesforce'],
- src:[['Oracle FY2026決算発表','https://investor.oracle.com/investor-news/news-details/2026/Oracle-Announces-Record-Q4-and-FY-2026-Results-Driven-by-Cloud-Infrastructure--Cloud-Applications/default.aspx']]},
-sap:{name:'SAP',tick:'NYSE: SAP / XETRA',layer:'saas',fy:'2025年12月期',margin:26.1,mtype:'営業利益率（IFRS）',
- kpi:[['売上','368億ユーロ','+8%',1],['営業利益','96億ユーロ','前年47億',1],['営業利益率','26.1%','',0]],
- sum:'基幹業務システム（ERP）の世界最大手。オンプレミスからクラウドERPへの移行を進め、クラウド売上が過半に。日本企業のSAP刷新需要はSIerの大型案件にもなる。',
- prof:[['設立','1972年'],['本社','ドイツ・ヴァルドルフ'],['CEO','クリスチャン・クライン']],
- mix:[{t:'売上の構成',p:[['クラウド',57,'210億ユーロ'],['ライセンス・保守・サービス',43,'158億ユーロ']]}],
- trend:{t:'売上高',u:'億ユーロ',p:[['2021',270,23.4],['2022',295,20.0],['2023',312,18.6],['2024',342,13.7],['2025',368,26.1]]},
- drv:[['クラウド売上','210億ユーロ','+23%'],['クラウド受注残','773億ユーロ','+22%']],drvN:'2024年はリストラ費用で営業利益が落ち込み、2025年に回復した。',
- segs:[['クラウド',1,'Cloud ERP Suite'],['ソフトウェア',0,'ライセンス・保守'],['サービス',0,'導入支援']],
- tags:{'主な製品':['S/4HANA Cloud','SuccessFactors','Ariba','Business AI'],'主な顧客':['大企業','製造業','流通','公共']},
- pos:[0,1,2,0,0,0],
- hist:[['1972','IBM出身の5人が創業',0],['1992','クライアント/サーバー型のR/3を発売',1],['2015','次世代ERPのS/4HANAを発表',1],['2025','クラウド売上210億ユーロ、全体の57%に',2]],
- rivals:['oracle','microsoft','salesforce'],
- src:[['SAP 2025年度 統合報告書（5年サマリー）','https://www.sap.com/integrated-reports/2025/en/datahub/financial-data/five-year-summary.html'],['SAP 2025年Q4決算','https://www.nasdaq.com/press-release/sap-quarterly-statement-q4-2025-2026-01-29']]},
-salesforce:{name:'Salesforce',tick:'NYSE: CRM',layer:'saas',fy:'2026年1月期（FY2026）',margin:20.1,mtype:'営業利益率（GAAP）',
- kpi:[['売上','415億ドル','+10%',1],['営業利益','約83億ドル','計算値',0],['営業利益率','20.1%','非GAAP 34.1%',0]],
- sum:'SaaSという売り方を広めたCRM（顧客管理）の最大手。成長率は1桁後半〜10%に鈍化し、AIエージェント（Agentforce）とデータ統合で再加速を狙う。',
- prof:[['設立','1999年'],['本社','米カリフォルニア州サンフランシスコ'],['会長兼CEO','マーク・ベニオフ（創業者）']],
- trend:{t:'売上高',u:'億ドル',p:[['FY24',349,null],['FY25',379,null],['FY26',415,20.1]]},
- drv:[['Agentforce ARR','8億ドル','+169%'],['残存履行義務（RPO）','724億ドル','+14%']],drvN:'データ統合のInformaticaを買収し、FY2026に3.99億ドル寄与。FY30に売上630億ドルを目標とする。',
- segs:[['サブスクリプション',1,'Sales・Service・Data 360'],['プロフェッショナルサービス',0,'導入支援']],
- tags:{'主な製品':['Sales Cloud','Service Cloud','Slack','Tableau','Agentforce','MuleSoft'],'主な顧客':['大企業','中堅企業','公共']},
- pos:[0,0,2,0,0,0],
- hist:[['1999','マーク・ベニオフが創業',0],['2004','NYSEに上場',1],['2021','Slackを買収',1],['FY2026','売上415億ドル。Informaticaを統合',2]],
- rivals:['microsoft','oracle','sap'],
- src:[['Salesforce FY2026決算発表','https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Fourth-Quarter-Fiscal-2026-Results/default.aspx']]},
-freee:{name:'freee',tick:'東証 4478',layer:'saas',fy:'2026年6月期',margin:2.6,mtype:'営業利益率',
- kpi:[['売上高','424億円','+27.6%',1],['営業利益','10.9億円','+78.6%',1],['営業利益率','2.6%','調整後6.3%',0]],
- sum:'クラウド会計で中小企業・個人事業主に強い国内SaaS。高成長を維持しながら営業黒字が定着しつつある。マネーフォワードと競合。',
- prof:[['設立','2012年'],['本社','東京都品川区'],['CEO','佐々木大輔（創業者）']],
- trend:{t:'売上高',u:'億円',p:[['25/6',333,1.8],['26/6',424,2.6]]},
- drv:[['調整後営業利益','26.6億円','+41.3%'],['売上総利益率','81.0%','']],drvN:'27年6月期の業績予想は売上成長率+23.0%・調整後営業利益率11.0%。2026年10月からTOPIX構成銘柄。',
- segs:[['プラットフォーム',1,'統合型経営プラットフォーム']],
- tags:{'主なサービス':['freee会計','freee人事労務','freee請求書','会計事務所向けAIエージェント'],'主な顧客':['スモールビジネス','中堅企業','個人事業主','会計事務所']},
- pos:[0,0,2,0,0,0],
- hist:[['2012','佐々木大輔氏が創業',0],['2013','クラウド会計ソフトを提供開始',0],['2019','東証マザーズに上場',1],['26/6','売上424億円。営業黒字が拡大',2]],
- rivals:['moneyforward','OBC','弥生'],
- src:[['freee 2026年6月期決算短信','https://www2.jpx.co.jp/disc/44780/140120260813519620.pdf'],['2027年6月期1Q決算説明資料','https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20261111/20261111573319.pdf']]},
-tis:{name:'TIS（TISインテックグループ）',tick:'東証 3626',layer:'sier',fy:'2026年3月期',margin:12.8,mtype:'営業利益率',
- kpi:[['売上高','5,965億円','+4.3%',1],['営業利益','762億円','+10.4%',1],['営業利益率','12.8%','前期12.1%',0]],
- sum:'独立系の大手SIer。クレジットカード・決済システムに強い。2008年にインテックと経営統合した。自社サービス（オファリング）の比率を高めて利益率を改善中。',
- prof:[['設立','1971年'],['本社','東京都新宿区西新宿'],['社長','岡本安史'],['従業員','連結21,765名（2025年3月）']],
- trend:{t:'売上高',u:'億円',p:[['23/3',5084,12.3],['24/3',5490,11.8],['25/3',5717,12.1],['26/3',5965,12.8]]},
- drv:[['27年3月期 売上予想','6,200億円',''],['同 営業利益予想','810億円','']],drvN:'金融ITはカード系大型開発のピークアウトで微減収。産業ITは不採算案件の減少で増益。',
- segs:[['オファリング',1,'自社サービス'],['BPM',0,'業務アウトソーシング'],['金融IT',1,'カード・決済'],['産業IT',0,''],['広域IT',0,'公共・医療']],
- tags:{'主な顧客':['クレジットカード会社','銀行','製造・流通','公共・医療'],'強み':['決済システム','共同利用型サービス']},
- pos:[0,0,1,0,2,1],
- hist:[['1971','設立',0],['2008','インテックと経営統合し持株会社体制に',1],['26/3','営業利益率12.8%に改善',2]],
- rivals:['scsk','nri','nttdata'],
- src:[['TIS 2026年3月期決算短信','https://www2.jpx.co.jp/disc/36260/140120260508519053.pdf'],['過去業績（みんかぶ）','https://s.minkabu.jp/stock/3626/settlement'],['TIS 2026年3月期決算（電波新聞）','https://dempa-digital.com/?p=715193']]},
-scsk:{name:'SCSK',tick:'非上場（住友商事グループ）',layer:'sier',fy:'2026年3月期',margin:11.1,mtype:'営業利益率',
- kpi:[['売上収益','7,803億円','+30.9%',1],['営業利益','863億円','+30.5%',1],['営業利益率','11.1%','',0]],
- sum:'住友商事系の大手SIer。ネットワンシステムズを子会社化し、ITとネットワークの一体提供へ。住友商事のTOBにより上場廃止。',
- prof:[['親会社','住友商事'],['上場','2025年TOB成立により上場廃止']],
- trend:{t:'売上収益',u:'億円',p:[['24/3',4803,11.9],['25/3',5961,11.1],['26/3',7803,11.1]]},
- drv:[['受注高','8,060億円','+31.4%'],['受注残','3,399億円','+8.2%']],drvN:'26年3月期の大幅増収はネットワンシステムズの通期連結による。2030年までに統合シナジー500億円を目標。',
- segs:[['ITサービス',1,'SI・運用'],['ネットワーク',1,'ネットワンシステムズ']],
- tags:{'主な顧客':['製造','流通','金融','通信'],'主な事業':['SI','ITインフラ','ネットワーク','BPO']},
- pos:[0,1,0,0,2,1],
- hist:[['2011','住商情報システムとCSKが合併しSCSK発足',1],['2025','ネットワンシステムズを子会社化',2],['2025','住友商事のTOBが成立し上場廃止へ',2]],
- rivals:['tis','nttdata','nri'],
- src:[['SCSK FY2026決算（EDINET DB）','https://edinetdb.jp/company/E04830/earnings/FY2026'],['SCSK 2025年3月期決算短信','https://www2.jpx.co.jp/disc/97190/140120250425525090.pdf'],['FY2026決算サマリー（Quartr）','https://quartr.com/events/scsk-corporation-9719-q4-2026_Ft5UMhBS']]},
-ibm:{name:'IBM',tick:'NYSE: IBM',layer:'consul',fy:'2025年12月期',margin:19,mtype:'税引前利益率（非GAAP）',
- kpi:[['売上','675億ドル','+8%',1],['ソフト比率','約45%','',0],['税引前利益率','19%','非GAAP',0]],
- sum:'メインフレームの巨人から、ソフトウェア（Red Hat等）中心の企業へ転換。コンサル部門も世界有数で、アクセンチュアと競合する。',
- prof:[['設立','1911年（CTR社）'],['本社','米ニューヨーク州アーモンク'],['会長兼CEO','アービンド・クリシュナ']],
- mix:[{t:'セグメント別売上',p:[['ソフトウェア',45,''],['コンサルティング',31,'211億ドル'],['インフラ',24,'157億ドル']]}],
- trend:{t:'売上高',u:'億ドル',p:[['2023',619,17],['2024',628,18],['2025',675,19]]},
- drv:[['生成AI関連の受注累計','125億ドル超',''],['フリーキャッシュフロー','147億ドル','']],drvN:'ソフトウェアの成長率は過去最高。インフラは新型メインフレームz17が牽引。',
- segs:[['ソフトウェア',1,'Red Hat・自動化・データ'],['コンサルティング',1,'戦略・運用'],['インフラ',0,'IBM Z・ストレージ']],
- tags:{'主な製品':['Red Hat OpenShift','watsonx','IBM Z','量子コンピュータ'],'主な顧客':['金融','政府','大企業']},
- pos:[1,1,2,2,1,0],
- hist:[['1911','前身のCTR社が設立',0],['1964','汎用機System/360を発表',0],['2019','Red Hatを買収',1],['2021','インフラ運用事業をKyndrylとして分社',1],['2025','ソフトウェアが売上の約45%に',2]],
- rivals:['accenture','microsoft','oracle'],
- src:[['IBM 2025年Q4決算発表','https://newsroom.ibm.com/2026-01-28-IBM-RELEASES-FOURTH-QUARTER-RESULTS'],['IBM 2025 Annual Report','https://www.ibm.com/downloads/documents/us-en/15db52348fc203a4']]}
-
-};
-const byLayer=id=>Object.entries(C).filter(([,c])=>c.layer===id);
+const ICON={it:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',media:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z"/><path d="M8 21h8"/>',car:'<path d="M5 16h14l-1.5-5.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/>'};
+const indOf=id=>IND.find(x=>x.id===id);
 const fmt=n=>n.toLocaleString('ja-JP');
 const mColor=m=>m<0?'down':'m';
-let view='stack',open=null;
-
-function rangeText(list){
-  const ms=list.map(([,c])=>c.margin);
+const state={};
+const st=ind=>state[ind]||(state[ind]={view:indOf(ind).views[0].id,open:null});
+function layerIds(ind,L){return L.ids?L.ids.filter(id=>C[id]):Object.keys(C).filter(id=>C[id].ind===ind&&C[id].layer===L.id)}
+function rangeText(ids){
+  const ms=ids.map(id=>C[id].margin);
   if(!ms.length)return {t:'比較データなし',a:0,b:0};
   const lo=Math.min(...ms),hi=Math.max(...ms);
   const f=v=>(v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
@@ -416,72 +125,73 @@ const SCALE=65;
 function bandHTML(r){
   if(r.b===0&&r.a===0)return '<div class="track"></div>';
   const l=r.a/SCALE*100,w=Math.max((r.b-r.a)/SCALE*100,2);
-  return `<div class="track"><div class="band" style="left:${l}%;width:${w}%"></div></div>`;
+  return `<div class="track"><div class="band" style="left:${l}%;width:${Math.min(w,100-l)}%"></div></div>`;
 }
-const chipFor=(id)=>C[id]?`<a class="chip" href="#c-${id}">${esc(C[id].name)}</a>`:`<span class="chip">${esc(id)}</span>`;
+const chipFor=id=>C[id]?`<a class="chip" href="#c-${id}">${esc(C[id].name)}</a>`:`<span class="chip">${esc(id)}</span>`;
 const ico=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
 const down=`<div class="arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>`;
 
 function home(){
+  const total=Object.keys(C).length;
+  const cards=IND.map(I=>{const n=Object.values(C).filter(c=>c.ind===I.id).length;return `<a class="indc" href="#${I.id}"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[I.icon]||ICON.it}</svg></span><span><b>${esc(I.name)}</b><br><span class="note">${I.views[0].layers.length}層・主要${n}社の決算と沿革</span></span></a>`}).join('');
   return `<header class="top"><span class="crumb">業界マップ</span><h1>業界を選ぶ</h1></header>
-  <main><div class="card ind">
-   <a class="indc" href="#it"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><b>IT業界</b><br><span class="note">6層・主要${Object.keys(C).length}社の決算と沿革</span></span></a>
+  <main><div class="card ind">${cards}
    <div class="indc soon"><span class="ic" style="background:var(--chip);color:var(--mute)" aria-hidden="true">＋</span><span><b>他の業界</b><br><span class="note">今後追加</span></span></div>
-  </div></main>`;
+  </div><p class="note">掲載 ${IND.length}業界・${total}社。数値は各社の最新通期決算。</p></main>`;
 }
 
-function map(){
-  const isS=view==='stack';
-  const rows=isS?LAYERS.map((L,i)=>{
-    const list=byLayer(L.id),r=rangeText(list);
-    return {key:L.id,no:i+1,name:L.name,m:r.t,band:bandHTML(r),chips:list.map(([id])=>chipFor(id)).join('')+L.others.map(o=>`<span class="chip">${esc(o)}</span>`).join(''),why:L.why};
-  }):CHAIN.map((L,i)=>{
-    const list=L.ids.map(id=>[id,C[id]]),r=rangeText(list);
-    return {key:'c'+i,no:i+1,name:L.name,m:list.length?r.t:'比較データなし',band:bandHTML(r),chips:L.ids.map(chipFor).join('')+L.others.map(o=>`<span class="chip">${esc(o)}</span>`).join(''),why:L.why};
+function map(indId){
+  const I=indOf(indId),S=st(indId),V=I.views.find(v=>v.id===S.view)||I.views[0];
+  const rows=V.layers.map((L,i)=>{
+    const ids=layerIds(indId,L),r=rangeText(ids),key=V.id+i;
+    return {key,no:i+1,name:L.name,m:r.t,band:bandHTML(r),chips:ids.map(chipFor).join('')+(L.others||[]).map(o=>`<span class="chip">${esc(o)}</span>`).join(''),why:L.why};
   });
-  const html=rows.map((r,i)=>`<div class="layer" role="button" tabindex="0" data-k="${r.key}" aria-expanded="${open===r.key}">
+  const html=rows.map((r,i)=>`<div class="layer" role="button" tabindex="0" data-k="${r.key}" aria-expanded="${S.open===r.key}">
     <div class="lhead"><span class="lno">${String(r.no).padStart(2,'0')}</span><span class="lname">${esc(r.name)}</span><span class="lm">${esc(r.m)}</span></div>
     ${r.band}<div class="chips">${r.chips}</div>
-    ${open===r.key?`<div class="why"><b>なぜこの利益水準か</b>${esc(r.why)}</div>`:''}
+    ${S.open===r.key?`<div class="why"><b>なぜこの利益水準か</b>${esc(r.why)}</div>`:''}
   </div>${i<rows.length-1?down:''}`).join('');
-  const ins=isS?'利益率はNVIDIA 60%、TSMC 51%、Microsoft 47%、アドバンテスト 44%と、上流の半導体とプラットフォームに集中する。国内SIerは7〜13%に固まり、国内SaaS（freee 3%、マネーフォワード −5%）とさくらは投資回収前の段階。'
-   :'下の層ほど利益率が下がる多重下請け構造。上場データがあるのは上流（コンサル・元請け）だけで、下請けの実態は数字で見えにくい。近年はコンサルと元請けSIerが上流を取り合う。';
-  return `<header class="top"><div class="row"><a class="back" href="#" aria-label="業界一覧に戻る">${ico}</a><div><span class="crumb">業界マップ</span><h1>IT業界</h1></div></div>
-   <div class="tabs" role="tablist"><button role="tab" data-v="stack" aria-selected="${isS}">技術スタック</button><button role="tab" data-v="chain" aria-selected="${!isS}">受託構造</button></div>
+  const tabs=I.views.map(v=>`<button role="tab" data-v="${v.id}" aria-selected="${v.id===V.id}">${esc(v.label)}</button>`).join('');
+  return `<header class="top"><div class="row"><a class="back" href="#" aria-label="業界一覧に戻る">${ico}</a><div><span class="crumb">業界マップ</span><h1>${esc(I.name)}</h1></div></div>
+   <div class="tabs" role="tablist" style="grid-template-columns:repeat(${I.views.length},minmax(0,1fr))">${tabs}</div>
    <div class="legend"><span><i style="width:18px;height:6px;border-radius:3px;background:var(--orgBar);display:inline-block"></i>掲載企業の利益率の幅</span><span><i class="chip" style="padding:0 6px;font-size:10px;background:var(--blueTint);color:var(--blue)">社名</i>タップで詳細</span></div></header>
-  <main><p class="note">${isS?'上流（部品）→ 下流（導入・運用）の順。層をタップで解説':'発注元 → 末端の委託の流れ。層をタップで解説'}</p>${html}
-   <section class="insight"><b>構造の読みどころ</b><span style="font-size:14px;line-height:1.65">${ins}</span></section>
+  <main><p class="note">${esc(V.note)}</p>${html}
+   <section class="insight"><b>構造の読みどころ</b><span style="font-size:14px;line-height:1.65">${esc(V.insight)}</span></section>
    <p class="note">利益率は各社の最新通期決算。指標の定義（GAAP・調整後・EBITA）は企業ごとに異なる。</p></main>`;
 }
 
 function company(id){
-  const c=C[id];const L=LAYERS.find(l=>l.id===c.layer);
+  const c=C[id],I=indOf(c.ind),L=I.views[0].layers.find(l=>l.id===c.layer)||{name:''};
+  const POSN=I.views[0].layers.map(l=>l.short||l.name);
   const kpi=c.kpi.map(([l,v,d,s])=>`<div class="kpi"><span class="l">${esc(l)}</span><span class="v${l.includes('率')?' '+mColor(c.margin):''}">${esc(v)}</span><span class="d ${s>0?'up':s<0?'down':''}" style="${s?'':'color:var(--sub)'}">${esc(d)}</span></div>`).join('');
   const prof=c.prof.map(([k,v])=>`<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
-  const mix=(c.mix||[]).map(m=>`<div class="sub">${esc(m.t)}</div><div class="stackbar">${m.p.map((p,i)=>`<div style="width:${p[1]}%;background:${i?'var(--line)':'var(--blue)'}"></div>`).join('')}</div>
-    ${m.p.map((p,i)=>`<div class="leg"><i style="background:${i?'var(--line)':'var(--blue)'}"></i>${esc(p[0])}<em>${esc(p[2]?p[2]+'（約'+p[1]+'%）':'約'+p[1]+'%')}</em></div>`).join('')}`).join('');
-  const t=c.trend,max=Math.max(...t.p.map(p=>p[1]));
-  const bars=t.p.map((p,i)=>`<div class="bar${i===t.p.length-1?' last':''}"><span class="val">${fmt(p[1])}</span><div class="col" style="height:${Math.max(p[1]/max*140,4)}px"></div><span class="yr">${esc(p[0])}</span><span class="mg ${p[2]==null?'':mColor(p[2])}">${p[2]==null?'—':p[2].toFixed(1)+'%'}</span></div>`).join('');
+  const PAL=['var(--blue)','var(--blueSoft)','var(--line)'];
+  const mix=(c.mix||[]).map(m=>`<div class="sub">${esc(m.t)}</div><div class="stackbar">${m.p.map((p,i)=>`<div style="width:${p[1]}%;background:${PAL[Math.min(i,2)]}"></div>`).join('')}</div>
+    ${m.p.map((p,i)=>`<div class="leg"><i style="background:${PAL[Math.min(i,2)]}"></i>${esc(p[0])}<em>${esc(p[2]?p[2]+'（約'+p[1]+'%）':'約'+p[1]+'%')}</em></div>`).join('')}`).join('');
+  let trend='';
+  if(c.trend){const t=c.trend,max=Math.max(...t.p.map(p=>p[1]));
+    const bars=t.p.map((p,i)=>`<div class="bar${(!t.x&&i===t.p.length-1)||(t.x&&i===0)?' last':''}"><span class="val">${fmt(p[1])}</span><div class="col" style="height:${Math.max(p[1]/max*140,4)}px"></div><span class="yr">${esc(p[0])}</span><span class="mg ${p[2]==null?'':mColor(p[2])}">${p[2]==null?'—':p[2].toFixed(1)+'%'}</span></div>`).join('');
+    trend=`<section class="card"><div class="row" style="align-items:baseline;flex-wrap:wrap"><h2>${esc(t.t)}${t.x?'':'の推移'}</h2><span class="note" style="margin-left:auto">${esc(t.u)} / ${esc(c.mtype)}</span></div>
+    <div class="bars" style="grid-template-columns:repeat(${t.p.length},minmax(0,1fr))" role="img" aria-label="${esc(t.t+'：'+t.p.map(p=>p[0]+' '+fmt(p[1])+t.u).join('、'))}">${bars}</div>
+    ${t.p.some(p=>p[2]==null)?'<p class="note">— は利益率を未掲載</p>':''}</section>`;}
   const drv=c.drv.map(([n,v,d])=>`<div class="drv"><span>${esc(n)}</span><em>${esc(v)}</em><small class="${d.startsWith('+')?'up':''}">${esc(d)}</small></div>`).join('');
   const segs=c.segs.map(([n,m,d])=>`<div class="seg${m?' main':''}"><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:''}</div>`).join('');
   const tags=Object.entries(c.tags).map(([k,v])=>`<div class="sub">${esc(k)}</div><div class="chips">${v.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`).join('');
-  const pos=c.pos.map((p,i)=>`<div class="p${p}">${POSN[i]}</div>`).join('');
+  const pos=c.pos.map((p,i)=>`<div class="p${p}">${esc(POSN[i]||'')}</div>`).join('');
   const hist=c.hist.map(([y,e,k],i)=>`<div class="ev"><div class="rail"><span class="dot" style="background:${ERA[k]}"></span>${i<c.hist.length-1?'<span class="ln"></span>':''}</div><div class="tx"><b>${esc(y)}</b><span>${esc(e)}</span></div></div>`).join('');
   const rivals=c.rivals.map(chipFor).join('');
   let memo='';try{memo=localStorage.getItem('itmap-memo-'+id)||''}catch(e){}
-  return `<header class="top"><div class="row"><a class="back" href="#it" aria-label="業界マップに戻る">${ico}</a><div><span class="crumb">IT業界 › ${esc(L.name)}</span><h1>${esc(c.name)}</h1></div></div>
+  return `<header class="top"><div class="row"><a class="back" href="#${c.ind}" aria-label="業界マップに戻る">${ico}</a><div><span class="crumb">${esc(I.name)} › ${esc(L.name)}</span><h1>${esc(c.name)}</h1></div></div>
    <div class="chips" style="margin-top:8px"><span class="chip">${esc(c.tick)}</span><span class="chip">${esc(c.fy)}</span></div></header>
   <main>
    <section class="card"><h2>会社概要</h2><p class="lead">${esc(c.sum)}</p><div class="prof">${prof}</div></section>
    <section class="kpis" aria-label="主要指標">${kpi}</section>
-   ${mix?`<section class="card"><h2>売上の構成</h2>${mix}</section>`:''}
-   <section class="card"><div class="row" style="align-items:baseline"><h2>${esc(t.t)}の推移</h2><span class="note" style="margin-left:auto">${esc(t.u)} / ${esc(c.mtype)}</span></div>
-    <div class="bars" style="grid-template-columns:repeat(${t.p.length},minmax(0,1fr))" role="img" aria-label="${esc(t.t+'：'+t.p.map(p=>p[0]+' '+fmt(p[1])+t.u).join('、'))}">${bars}</div>
-    ${t.p.some(p=>p[2]==null)?'<p class="note">— は利益率を未掲載</p>':''}</section>
+   ${mix?`<section class="card"><h2>売上・利益の構成</h2>${mix}</section>`:''}
+   ${trend}
    <section class="card"><h2>注目ポイント</h2>${drv}<p class="lead">${esc(c.drvN)}</p></section>
    <section class="card"><h2>事業領域</h2><div class="sub" style="margin-top:0">報告セグメント</div><div class="segs">${segs}</div>${tags}
-    <div class="sub">業界マップ上の位置</div><div class="pos">${pos}</div><p class="note">濃い色ほど主力の層（目安）。</p></section>
-   <section class="card"><h2>沿革</h2><div class="legend" style="margin:0"><span><i class="dot" style="width:8px;height:8px;border-radius:50%;background:${ERA[0]};display:inline-block"></i>創業期</span><span><i style="width:8px;height:8px;border-radius:50%;background:${ERA[1]};display:inline-block"></i>成長・転機</span><span><i style="width:8px;height:8px;border-radius:50%;background:${ERA[2]};display:inline-block"></i>直近</span></div><div class="tl">${hist}</div></section>
+    <div class="sub">業界マップ上の位置</div><div class="pos" style="grid-template-columns:repeat(${POSN.length},minmax(0,1fr))">${pos}</div><p class="note">濃い色ほど主力の層（目安）。</p></section>
+   <section class="card"><h2>沿革</h2><div class="legend" style="margin:0"><span><i style="width:8px;height:8px;border-radius:50%;background:${ERA[0]};display:inline-block"></i>創業期</span><span><i style="width:8px;height:8px;border-radius:50%;background:${ERA[1]};display:inline-block"></i>成長・転機</span><span><i style="width:8px;height:8px;border-radius:50%;background:${ERA[2]};display:inline-block"></i>直近</span></div><div class="tl">${hist}</div></section>
    <section class="card"><h2>競合</h2><div class="chips">${rivals}</div></section>
    <section class="card"><label for="memo"><h2>自分のメモ</h2></label><textarea id="memo" data-id="${id}" placeholder="気づいた構造・疑問を書く">${esc(memo)}</textarea><p class="note">この端末のブラウザにのみ保存されます。</p></section>
    <section class="card srcs"><h2>出典</h2>${c.src.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</section>
@@ -489,18 +199,20 @@ function company(id){
 }
 
 const app=document.getElementById('app');
+let cur='';
 function render(){
-  const h=location.hash.slice(1);
-  if(h==='it')app.innerHTML=map();
+  const h=location.hash.slice(1);cur=h;
+  if(indOf(h))app.innerHTML=map(h);
   else if(h.startsWith('c-')&&C[h.slice(2)])app.innerHTML=company(h.slice(2));
   else app.innerHTML=home();
 }
+function toggle(k){const S=st(cur);S.open=S.open===k?null:k;render();const n=app.querySelector(`[data-k="${k}"]`);n&&n.focus()}
 app.addEventListener('click',e=>{
-  const tab=e.target.closest('[data-v]');if(tab){view=tab.dataset.v;open=null;render();return}
+  const tab=e.target.closest('[data-v]');if(tab){const S=st(cur);S.view=tab.dataset.v;S.open=null;render();return}
   if(e.target.closest('a'))return;
-  const ly=e.target.closest('.layer');if(ly){open=open===ly.dataset.k?null:ly.dataset.k;render()}
+  const ly=e.target.closest('.layer');if(ly)toggle(ly.dataset.k);
 });
-app.addEventListener('keydown',e=>{const ly=e.target.closest&&e.target.closest('.layer');if(ly&&e.target===ly&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open=open===ly.dataset.k?null:ly.dataset.k;render();const n=app.querySelector(`[data-k="${ly.dataset.k}"]`);n&&n.focus()}});
+app.addEventListener('keydown',e=>{const ly=e.target.closest&&e.target.closest('.layer');if(ly&&e.target===ly&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(ly.dataset.k)}});
 app.addEventListener('input',e=>{if(e.target.id==='memo'){try{localStorage.setItem('itmap-memo-'+e.target.dataset.id,e.target.value)}catch(err){}}});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 render();
